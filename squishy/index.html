@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>捏捏解压馆</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  body{background:linear-gradient(180deg,#ffe9f3 0%,#fff6e9 55%,#e8f7ff 100%);display:flex;flex-direction:column;align-items:center}
+  #top{width:100%;max-width:480px;padding:18px 20px 4px;text-align:center}
+  h1{font-size:30px;color:#5b3a6e;letter-spacing:2px}
+  #sub{font-size:13px;color:#9a7ba8;margin-top:4px}
+  #stats{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .stat{background:rgba(255,255,255,.75);border-radius:14px;padding:6px 14px;font-size:13px;color:#7a5a8c;box-shadow:0 2px 8px rgba(180,130,200,.15)}
+  .stat b{font-size:17px;color:#e05a8a}
+  #stressWrap{width:min(86vw,400px);height:14px;background:rgba(255,255,255,.8);border-radius:99px;margin:12px auto 0;overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.08)}
+  #stressBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffb3d1,#ff7eb0,#b388ff);transition:width .35s ease}
+  #stressLabel{font-size:12px;color:#9a7ba8;margin-top:5px}
+  #stage{flex:1;width:100%;max-width:480px;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none}
+  #shadow{position:absolute;bottom:12%;width:46%;height:26px;background:radial-gradient(ellipse,rgba(120,80,150,.28),transparent 70%);border-radius:50%}
+  #blob{position:relative;width:min(62vw,290px);height:min(62vw,290px);cursor:pointer;transform-origin:50% 92%}
+  #body{position:absolute;inset:0;border-radius:48% 52% 46% 54%/52% 50% 50% 48%;transition:background .4s;box-shadow:inset -14px -18px 34px rgba(0,0,0,.10),inset 12px 16px 28px rgba(255,255,255,.55)}
+  #hat{position:absolute;top:-16%;left:50%;transform:translateX(-50%);font-size:min(17vw,76px);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+  .eye{position:absolute;top:40%;width:7.5%;height:10%;background:#43304f;border-radius:50%;transition:height .08s,top .08s}
+  #eyeL{left:31%}#eyeR{right:31%}
+  .cheek{position:absolute;top:53%;width:15%;height:8.5%;background:rgba(255,120,160,.5);border-radius:50%}
+  #cheekL{left:16%}#cheekR{right:16%}
+  #mouth{position:absolute;top:52%;left:50%;transform:translateX(-50%);width:13%;height:8%;border:4px solid #43304f;border-top:none;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 99px 99px;transition:all .08s}
+  #blob.squished .eye{height:2.2%;top:44%}
+  #blob.squished #mouth{width:8%;height:8%;border:4px solid #43304f;border-radius:50%;background:#7a4a63}
+  #say{position:absolute;top:4%;left:50%;transform:translateX(-50%) scale(.8);background:#fff;color:#6b4a7d;font-size:16px;font-weight:600;padding:9px 18px;border-radius:99px;box-shadow:0 4px 16px rgba(160,110,190,.25);opacity:0;white-space:nowrap;pointer-events:none;transition:all .18s}
+  #say.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .particle{position:absolute;pointer-events:none;font-size:22px;animation:floatUp 1s ease-out forwards}
+  @keyframes floatUp{0%{transform:translate(0,0) scale(.6) rotate(0deg);opacity:1}100%{transform:translate(var(--dx),-150px) scale(1.25) rotate(var(--rot));opacity:0}}
+  #hint{font-size:14px;color:#b08cc0;margin-bottom:6px;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  #chars{display:flex;gap:9px;justify-content:center;padding:8px 10px 22px;flex-wrap:wrap;max-width:480px}
+  .charBtn{width:56px;text-align:center;cursor:pointer;background:rgba(255,255,255,.7);border:3px solid transparent;border-radius:18px;padding:6px 0 4px;transition:all .15s}
+  .charBtn .ic{font-size:26px;line-height:1.15}
+  .charBtn .nm{font-size:11px;color:#7a5a8c}
+  .charBtn.active{border-color:#ff7eb0;background:#fff;transform:translateY(-3px);box-shadow:0 6px 14px rgba(255,126,176,.3)}
+  .charBtn.locked{opacity:.45;filter:grayscale(.7)}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>捏捏解压馆</h1>
+  <div id="sub">按住捏扁 · 松手回弹 · 把压力捏没</div>
+  <div id="stats">
+    <div class="stat">已捏 <b id="count">0</b> 下</div>
+    <div class="stat">连捏 <b id="combo">x1</b></div>
+    <div class="stat">解压值 <b id="relief">0%</b></div>
+  </div>
+  <div id="stressWrap"><div id="stressBar"></div></div>
+  <div id="stressLabel">压力条：捏满 100 下，今日烦恼清零</div>
+</div>
+<div id="stage">
+  <div id="say"></div>
+  <div id="shadow"></div>
+  <div id="blob">
+    <div id="body"></div>
+    <div id="hat"></div>
+    <div class="eye" id="eyeL"></div><div class="eye" id="eyeR"></div>
+    <div class="cheek" id="cheekL"></div><div class="cheek" id="cheekR"></div>
+    <div id="mouth"></div>
+  </div>
+</div>
+<div id="hint">👇 按住它，捏！</div>
+<div id="chars"></div>
+<script>
+var CHARS=[
+ {name:"软糖熊",icon:"🧸",hat:"🎀",color:"linear-gradient(160deg,#ffd9a0,#ffb26b)",unlock:0,
+  lines:["软乎乎的~","再捏一下嘛","压力飞走啦","好舒服呀","捏捏更健康"]},
+ {name:"团子猫",icon:"🐱",hat:"🍡",color:"linear-gradient(160deg,#fff3f8,#ffc7dd)",unlock:0,
+  lines:["喵呜~","本喵允许你捏","呼噜呼噜…","烦恼退散喵","再来一下喵"]},
+ {name:"小朝圣者",icon:"🕯️",hat:"🧣",color:"linear-gradient(160deg,#cfd8ff,#93a5e8)",unlock:15,
+  lines:["借来的呼吸，还你一口","路还长，慢慢捏","黑暗里也有软的地方","这一捏，算我陪你","继续走吧"]},
+ {name:"打工人",icon:"💼",hat:"☕",color:"linear-gradient(160deg,#cdeffd,#8fd0f2)",unlock:30,
+  lines:["KPI 先放一边","这一下捏的是老板","摸鱼时间到","下班倒计时…","工资到账的错觉"]},
+ {name:"财神爷",icon:"🧧",hat:"👑",color:"linear-gradient(160deg,#ffe29a,#ffb84d)",unlock:50,
+  lines:["捏一下，财运+1","金元宝在路上了","富贵捏出来","恭喜发财！","红包雨预警"]},
+ {name:"外星怪",icon:"👽",hat:"🛸",color:"linear-gradient(160deg,#c9ffd9,#7fe8a8)",unlock:80,
+  lines:["地球的压力，好吃","哔哔…解压完成","带我回母星前再捏","信号满格了","外星人也爱捏捏"]}
+];
+var cur=0,count=0,combo=1,lastTime=0,pressing=false,scaleX=1,scaleY=1,velX=0,velY=0,targetX=1,targetY=1;
+var blob=document.getElementById('blob'),bodyEl=document.getElementById('body'),hat=document.getElementById('hat'),
+    say=document.getElementById('say'),stage=document.getElementById('stage'),charsEl=document.getElementById('chars');
+var audioCtx=null;
+function pop(pitch){
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(320*pitch,audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(90*pitch,audioCtx.currentTime+0.16);
+    g.gain.setValueAtTime(0.22,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.18);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.2);
+  }catch(e){}
+}
+function renderChars(){
+  charsEl.innerHTML='';
+  CHARS.forEach(function(c,i){
+    var d=document.createElement('div');
+    var locked=count<c.unlock;
+    d.className='charBtn'+(i===cur?' active':'')+(locked?' locked':'');
+    d.innerHTML='<div class="ic">'+(locked?'🔒':c.icon)+'</div><div class="nm">'+(locked?c.unlock+'下解锁':c.name)+'</div>';
+    d.onclick=function(){
+      if(locked){showSay('再捏 '+(c.unlock-count)+' 下解锁'+c.name);return;}
+      cur=i;applyChar();renderChars();showSay(c.name+' 来啦，捏我！');
+    };
+    charsEl.appendChild(d);
+  });
+}
+function applyChar(){bodyEl.style.background=CHARS[cur].color;hat.textContent=CHARS[cur].hat;}
+var sayTimer=null;
+function showSay(text){
+  say.textContent=text;say.classList.add('show');
+  clearTimeout(sayTimer);sayTimer=setTimeout(function(){say.classList.remove('show');},1400);
+}
+function particles(){
+  var icons=['💗','✨','⭐','🫧','💖'];
+  for(var i=0;i<6;i++){
+    var p=document.createElement('div');p.className='particle';
+    p.textContent=icons[Math.floor(Math.random()*icons.length)];
+    p.style.left=(38+Math.random()*24)+'%';p.style.top=(42+Math.random()*14)+'%';
+    p.style.setProperty('--dx',(Math.random()*140-70)+'px');
+    p.style.setProperty('--rot',(Math.random()*70-35)+'deg');
+    stage.appendChild(p);
+    (function(el){setTimeout(function(){el.remove();},1050);})(p);
+  }
+}
+function press(e){
+  e.preventDefault();if(pressing)return;pressing=true;
+  targetX=1.32;targetY=0.62;blob.classList.add('squished');
+  var now=Date.now();
+  combo=(now-lastTime<900)?Math.min(combo+1,10):1;lastTime=now;
+  count++;
+  pop(1+combo*0.06);
+  particles();
+  var relief=Math.min(100,count);
+  document.getElementById('count').textContent=count;
+  document.getElementById('combo').textContent='x'+combo;
+  document.getElementById('relief').textContent=relief+'%';
+  document.getElementById('stressBar').style.width=relief+'%';
+  if(count===100)showSay('🎉 100 下！今日烦恼清零');
+  else if(count%10===0)showSay('已捏 '+count+' 下，压力-'+count+'%');
+  else if(Math.random()<0.45)showSay(CHARS[cur].lines[Math.floor(Math.random()*CHARS[cur].lines.length)]);
+  renderChars();
+}
+function release(){pressing=false;targetX=1;targetY=1;blob.classList.remove('squished');}
+blob.addEventListener('pointerdown',press);
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',release);
+blob.addEventListener('contextmenu',function(e){e.preventDefault();});
+function tick(){
+  var k=pressing?0.35:0.16,damp=pressing?0.55:0.72;
+  velX+=(targetX-scaleX)*k;velX*=damp;scaleX+=velX;
+  velY+=(targetY-scaleY)*k;velY*=damp;scaleY+=velY;
+  blob.style.transform='scale('+scaleX+','+scaleY+')';
+  requestAnimationFrame(tick);
+}
+applyChar();renderChars();tick();
+showSay('按住我，捏扁试试！');
+</script>
+</body>
+</html>

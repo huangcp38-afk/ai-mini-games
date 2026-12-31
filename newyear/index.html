@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>跨年好运签 · 抽你的2027</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#3b1d5e 0%,#1a1033 55%,#0d0820 100%);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:28px 20px 36px;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none}.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9a8;opacity:.7;animation:tw 2.4s infinite alternate}@keyframes tw{to{opacity:.15;transform:scale(.6)}}
+h1{margin:6px 0 2px;font-size:34px;letter-spacing:2px}h1 b{color:#ffd166}.sub{opacity:.85;font-size:15px;margin-bottom:6px}.cd{font-size:13px;color:#ffd166;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);padding:6px 14px;border-radius:999px;margin:8px 0 18px}
+.tube{position:relative;width:190px;height:230px;margin-top:26px;cursor:pointer;transition:transform .1s}.tube:active{transform:scale(.97)}
+.sticks{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:5px;align-items:flex-end}
+.stick{width:13px;border-radius:6px 6px 2px 2px;background:linear-gradient(#f6d38a,#d9a84e);transform-origin:bottom center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.stick::before{content:"";display:block;height:22px;border-radius:6px 6px 0 0;background:#e63946}
+.body{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:170px;height:150px;border-radius:18px 18px 26px 26px;background:linear-gradient(160deg,#c1272d,#7f1d1d);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
+.body span{width:86px;height:86px;border:3px solid #ffd166;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;color:#ffd166;font-weight:700}
+.shaking{animation:shake .55s ease-in-out}@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) translateY(-6px)}40%{transform:rotate(6deg)}60%{transform:rotate(-5deg) translateY(-4px)}80%{transform:rotate(4deg)}}
+.hint{margin-top:18px;font-size:16px;opacity:.9}.count{font-size:13px;opacity:.65;margin-top:6px}
+.card{display:none;width:min(92vw,380px);margin-top:22px;background:linear-gradient(170deg,#fff8e7,#ffeecb);color:#5b3a12;border-radius:20px;padding:24px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) translateY(30px);opacity:0}}
+.grade{font-size:40px;font-weight:800;color:#c1272d;letter-spacing:4px}.poem{font-size:19px;line-height:1.7;margin:12px 0 6px;font-weight:600}.mean{font-size:15px;line-height:1.65;opacity:.88}
+.meta{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}.meta div{background:rgba(193,39,45,.08);border:1px dashed rgba(193,39,45,.4);border-radius:12px;padding:8px 14px;font-size:14px}.meta b{color:#c1272d;font-size:18px}
+button{margin-top:20px;border:0;border-radius:999px;padding:14px 34px;font-size:17px;font-weight:700;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#5b2c00;cursor:pointer;box-shadow:0 10px 24px rgba(255,159,67,.35)}
+.foot{margin-top:26px;font-size:12px;opacity:.5;text-align:center;line-height:1.6}</style></head><body>
+<div class="stars" id="stars"></div>
+<h1>跨年<b>好运签</b></h1><div class="sub">2026 的最后一支签，抽你的 2027</div>
+<div class="cd" id="cd">距离 2027 还有 …</div>
+<div class="tube" id="tube" role="button" aria-label="摇签"><div class="sticks" id="sticks"></div><div class="body"><span>签</span></div></div>
+<div class="hint" id="hint">👆 点一下签筒，摇出你的 2027</div><div class="count" id="count"></div>
+<div class="card" id="card"><div class="grade" id="grade"></div><div class="poem" id="poem"></div><div class="mean" id="mean"></div>
+<div class="meta"><div>幸运数 <b id="num"></b></div><div>宜 <b id="good"></b></div><div>忌 <b id="bad"></b></div></div>
+<button id="again">不服，再抽一支</button></div>
+<div class="foot">抽到上上签记得截图保存 · 明年今天回来验签<br>AI小游戏制作 · 每期视频都有能玩的链接</div>
+<script>
+const F=[
+["上上签","云开月出正分明，不须进退问前程。","憋了很久的那件事，2027 会自己松口。先把手头这一件做完，好运在排队。","发布","拖延"],
+["上上签","春风得意马蹄疾，一日看尽长安花。","今年的积累开始变现了。有人会主动来找你，别躲，接住。","合作","谦虚过度"],
+["上签","山重水复疑无路，柳暗花明又一村。","卡住的地方换个入口就有路。2027 适合换赛道小步试错。","尝试","死磕"],
+["上签","长风破浪会有时，直挂云帆济沧海。","慢一点没关系，方向是对的。下半年有一波顺风，别提前下船。","坚持","跟风"],
+["上签","海内存知己，天涯若比邻。","2027 会遇到同频的人，可能就在你常逛的那个圈子里。多露面。","社交","闭门造车"],
+["中签","欲穷千里目，更上一层楼。","想看得更远，先把基本功补一层。今年适合学新技能，回报在明年。","学习","速成"],
+["中签","不积跬步，无以至千里。","没有爆发，只有复利。每天一小步，年底回头会吓自己一跳。","打卡","三天打鱼"],
+["中签","塞翁失马，焉知非福。","一件坏事会拐弯成好事。遇到不顺先别骂，留三天再看。","耐心","冲动决定"],
+["中签","磨刀不误砍柴工。","2027 先升级工具和方法，再冲量。磨刀的那一周最值钱。","复盘","蛮干"],
+["下签","行路难，行路难，多歧路，今安在。","路会绕一点，但绕路时捡到的东西，恰好是终点要用的。稳住。","存钱","All in"],
+["下签","夜阑卧听风吹雨，铁马冰河入梦来。","想做的事和能做的事之间有条河。今年先搭桥，不急着过河。","规划","空想"],
+["上上签","天生我材必有用，千金散尽还复来。","你的怪点子 2027 有人买单。别把自己修剪成普通人。","做自己","模仿别人"]];
+const sticks=document.getElementById('sticks');
+[64,86,72,96,80,90,68].forEach((h,i)=>{const s=document.createElement('div');s.className='stick';s.style.height=h+'px';s.style.transform=`rotate(${(i-3)*5}deg)`;sticks.appendChild(s)});
+const stars=document.getElementById('stars');for(let i=0;i<50;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*70+'%';s.style.animationDelay=(Math.random()*2)+'s';stars.appendChild(s)}
+function tick(){const t=new Date('2027-01-01T00:00:00+08:00')-Date.now();const cd=document.getElementById('cd');
+if(t<=0){cd.textContent='🎉 2027 来了，新年快乐！';return}
+const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60,s=Math.floor(t/1e3)%60;
+cd.textContent=`距离 2027 还有 ${d>0?d+' 天 ':''}${h} 时 ${m} 分 ${s} 秒`}tick();setInterval(tick,1000);
+let n=0,busy=false;
+function draw(){if(busy)return;busy=true;const tube=document.getElementById('tube');
+tube.classList.remove('shaking');void tube.offsetWidth;tube.classList.add('shaking');
+document.getElementById('hint').textContent='摇签中……心里默念你的愿望';
+setTimeout(()=>{const f=F[Math.floor(Math.random()*F.length)];n++;
+grade.textContent=f[0];poem.textContent=f[1];mean.textContent=f[2];
+num.textContent=1+Math.floor(Math.random()*99);good.textContent=f[3];bad.textContent=f[4];
+card.style.display='block';card.scrollIntoView({behavior:'smooth',block:'center'});
+hint.textContent=f[0]==='上上签'?'🎉 上上签！截图保存，明年验签':'抽到了，再抽还是认命？';
+count.textContent='已抽 '+n+' 支';busy=false},600)}
+tube.onclick=draw;again.onclick=draw;
+</script></body></html>

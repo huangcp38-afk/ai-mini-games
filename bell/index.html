@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>敲钟迎新年 · 功德+1</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;background:linear-gradient(180deg,#1a1033 0%,#2d1b4e 45%,#4a235a 100%);color:#fff;min-height:100vh;overflow:hidden;user-select:none}
+.wrap{max-width:480px;margin:0 auto;padding:28px 20px;text-align:center;position:relative}
+h1{font-size:34px;letter-spacing:6px;color:#ffd76a;text-shadow:0 2px 18px rgba(255,180,0,.45)}
+.sub{margin-top:8px;font-size:15px;color:#e8dcff;opacity:.9}
+.count{margin-top:22px;font-size:20px}.count b{font-size:44px;color:#ffd76a}
+.title{margin-top:4px;font-size:16px;color:#ffb3d9;min-height:22px}
+.bar{height:12px;background:rgba(255,255,255,.18);border-radius:8px;margin:16px 6px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3d,#ffd76a);border-radius:8px;transition:width .25s}
+.goal{margin-top:8px;font-size:13px;color:#cfc2f5}
+.stage{position:relative;height:400px;margin-top:10px}
+.beam{position:absolute;top:18px;left:8%;right:8%;height:16px;background:linear-gradient(180deg,#7a4a21,#5b3517);border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.rope{position:absolute;top:34px;left:50%;width:6px;height:44px;margin-left:-3px;background:#c9a86a}
+.bellwrap{position:absolute;top:78px;left:50%;transform:translateX(-50%);transform-origin:50% -44px;cursor:pointer}
+.bellwrap.swing{animation:swing .9s ease-in-out}
+@keyframes swing{0%{transform:translateX(-50%) rotate(0)}20%{transform:translateX(-50%) rotate(7deg)}45%{transform:translateX(-50%) rotate(-6deg)}70%{transform:translateX(-50%) rotate(3deg)}100%{transform:translateX(-50%) rotate(0)}}
+.ring{position:absolute;top:120px;left:50%;width:200px;height:200px;margin-left:-100px;border:3px solid rgba(255,215,106,.75);border-radius:50%;opacity:0;pointer-events:none}
+.ring.go{animation:ring 1.1s ease-out}
+@keyframes ring{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.float{position:absolute;font-size:24px;font-weight:700;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-110px);opacity:0}}
+.hint{font-size:16px;color:#fff;opacity:.92}
+.done{display:none;margin-top:14px;font-size:22px;color:#ffd76a;font-weight:700}
+.foot{margin-top:16px;font-size:12px;color:#b8a8e0}
+button{margin-top:14px;padding:10px 26px;font-size:15px;border:0;border-radius:999px;background:#ffd76a;color:#4a2c00;font-weight:700;cursor:pointer}
+</style></head><body>
+<div class="wrap">
+<h1>敲钟迎新年</h1>
+<div class="sub">2027 的第一口钟 · 点一下，功德 +1</div>
+<div class="count">功德 <b id="n">0</b></div>
+<div class="title" id="t">静候第一声钟响</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="goal" id="goal">敲满 108 下，今年圆满（0/108）</div>
+<div class="stage" id="stage">
+<div class="beam"></div><div class="rope"></div>
+<div class="ring" id="ring"></div>
+<div class="bellwrap" id="bell">
+<svg width="230" height="270" viewBox="0 0 230 270">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#8a5a12"/><stop offset=".28" stop-color="#e8a91c"/>
+<stop offset=".5" stop-color="#ffe08a"/><stop offset=".74" stop-color="#d98e10"/>
+<stop offset="1" stop-color="#7a4d0e"/></linearGradient></defs>
+<circle cx="115" cy="26" r="16" fill="none" stroke="#c98f1b" stroke-width="9"/>
+<path d="M115 40 C70 40 48 78 46 130 L44 205 Q44 222 30 232 L200 232 Q186 222 186 205 L184 130 C182 78 160 40 115 40Z" fill="url(#g)"/>
+<rect x="44" y="150" width="142" height="10" rx="5" fill="rgba(90,55,0,.35)"/>
+<rect x="42" y="196" width="146" height="12" rx="6" fill="rgba(90,55,0,.4)"/>
+<text x="115" y="128" text-anchor="middle" font-size="52" font-weight="700" fill="#6b4206">福</text>
+<ellipse cx="115" cy="248" rx="26" ry="14" fill="#5b3517"/>
+</svg></div></div>
+<div class="hint" id="hint">👆 点钟敲响它</div>
+<div class="done" id="done">🎉 108 下圆满！2027 平安顺遂</div>
+<button id="reset" style="display:none">再敲一轮</button>
+<div class="foot">AI 小游戏合集 · 娱乐一下，功德随缘</div>
+</div>
+<script>
+let n=+(localStorage.getItem('bell2027')||0);
+const tiers=[[0,'静候第一声钟响'],[1,'初闻钟声，心静了'],[10,'渐入佳境'],[30,'心无杂念'],[50,'半程圆满'],[88,'福气满满'],[108,'大彻大悟 · 今年圆满']];
+let AC;function tone(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+[196,294,392,587].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();
+o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.22/(i+1),AC.currentTime);
+g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+2.2-i*.3);
+o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+2.3);});}catch(e){}}
+function render(){document.getElementById('n').textContent=n;
+document.getElementById('bar').style.width=Math.min(100,n/108*100)+'%';
+document.getElementById('goal').textContent=n>=108?'108 下已圆满，今年平安顺遂':`敲满 108 下，今年圆满（${n}/108）`;
+let t=tiers[0][1];for(const [k,v] of tiers)if(n>=k)t=v;
+document.getElementById('t').textContent=t;
+document.getElementById('done').style.display=n>=108?'block':'none';
+document.getElementById('reset').style.display=n>=108?'inline-block':'none';
+document.getElementById('hint').style.display=n>=108?'none':'block';}
+window.__setCount=v=>{n=v;render();};
+document.getElementById('bell').addEventListener('click',e=>{
+n++;localStorage.setItem('bell2027',n);tone();render();
+const b=document.getElementById('bell');b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing');
+const r=document.getElementById('ring');r.classList.remove('go');void r.offsetWidth;r.classList.add('go');
+const s=document.getElementById('stage'),f=document.createElement('div');
+f.className='float';f.textContent='功德 +1';
+f.style.left=(42+Math.random()*22)+'%';f.style.top='150px';s.appendChild(f);
+setTimeout(()=>f.remove(),1150);});
+document.getElementById('reset').onclick=()=>{n=0;localStorage.setItem('bell2027',0);render();};
+render();
+</script></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>小家伙互动小游戏 · 草稿版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f7e8d5;color:#5b4636}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px;margin:0}.draft{font-size:11px;background:#ffb74d;color:#fff;border-radius:8px;padding:2px 7px}
+#chars{display:flex;gap:8px;padding:6px 14px}
+#chars button{flex:1;padding:9px;border:2px solid #e8cfae;background:#fff8ee;border-radius:14px;font-size:15px;color:#5b4636;cursor:pointer}
+#chars button.on{border-color:#ff9f43;background:#ffe9cf;font-weight:700}
+#stats{display:flex;gap:6px;padding:2px 14px 8px;font-size:12px}
+.stat{flex:1;background:#fff8ee;border-radius:10px;padding:5px 7px}
+.bar{height:7px;background:#f0ddc2;border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb74d,#ff8a65);border-radius:4px;transition:width .4s}
+#coins{font-weight:700;color:#e67e22}
+#room{position:relative;flex:1;min-height:380px;margin:0 10px;border-radius:20px;overflow:hidden;
+ background:linear-gradient(#ffeedd 0 52%,#e9c493 52% 53%,#deb27e 53%)}
+#room:before{content:"";position:absolute;inset:53% 0 0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(160,110,60,.25) 58px 60px),repeating-linear-gradient(0deg,transparent 0 34px,rgba(160,110,60,.18) 34px 36px);transform:perspective(300px) rotateX(38deg);transform-origin:top}
+#sun{position:absolute;top:18px;right:22px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffd54f);box-shadow:0 0 40px 18px rgba(255,213,79,.45)}
+#rug{position:absolute;left:12%;right:12%;bottom:7%;height:17%;border-radius:50%;background:radial-gradient(ellipse,#f6c9a0,#eda878);opacity:.85}
+#petwrap{position:absolute;bottom:9%;left:50%;width:190px;margin-left:-95px;text-align:center;transition:left 1.6s cubic-bezier(.45,0,.35,1);cursor:pointer;user-select:none}
+#shadow{width:120px;height:20px;margin:-14px auto 0;border-radius:50%;background:radial-gradient(ellipse,rgba(90,55,20,.4),transparent 70%)}
+#pet{width:190px;height:260px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(90,55,20,.18));animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes breathe{0%,100%{transform:scale(1,1) rotate(-.6deg)}50%{transform:scale(1.015,.985) translateY(3px) rotate(.6deg)}}
+#pet.hop{animation:hop .62s ease-in-out}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-42px) scale(.96,1.05)}65%{transform:translateY(0) scale(1.07,.9)}82%{transform:translateY(-10px) scale(.99,1.02)}}
+#pet.sway{animation:sway .8s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg) translateY(2px)}50%{transform:rotate(4deg) translateY(2px)}}
+#bubble{position:absolute;bottom:calc(9% + 268px);left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:7px 13px;font-size:14px;box-shadow:0 3px 10px rgba(90,55,20,.18);opacity:0;transition:opacity .3s;white-space:nowrap;z-index:3}
+#bubble.show{opacity:1}
+#hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.heart{position:absolute;font-size:20px;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-110px) scale(1.3);opacity:0}}
+#actions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:12px 12px 6px}
+#actions button{padding:11px 2px;border:none;border-radius:15px;background:#ff9f43;color:#fff;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #e07f2e}
+#actions button:active{transform:translateY(2px);box-shadow:none}
+#actions button:disabled{opacity:.45}
+#outfits{display:flex;gap:7px;padding:4px 12px 14px;align-items:center;font-size:13px}
+.dot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:pointer}
+.dot.on{outline:3px solid #ff9f43}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(70,45,25,.88);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+</style></head><body>
+<div id="app">
+<header><h1>🐾 小家伙互动小游戏</h1><span class="draft">草稿版</span></header>
+<div id="chars"><button id="c-xiaojiahuo">🧣 小家伙</button><button id="c-shiyiyue">🐱 十一月</button></div>
+<div id="stats">
+ <div class="stat">心情<div class="bar"><i id="b-mood"></i></div></div>
+ <div class="stat">饱腹<div class="bar"><i id="b-full"></i></div></div>
+ <div class="stat">体力<div class="bar"><i id="b-stam"></i></div></div>
+ <div class="stat" style="flex:.7;text-align:center">🪙 <span id="coins">0</span></div>
+</div>
+<div id="room"><div id="sun"></div><div id="rug"></div>
+ <div id="bubble"></div><div id="hearts"></div>
+ <div id="petwrap"><img id="pet" alt="小家伙"><div id="shadow"></div></div>
+</div>
+<div id="actions">
+ <button data-act="pat">🤚 摸头</button><button data-act="feed">🍪 投喂</button>
+ <button data-act="sweep">🧹 扫地</button><button data-act="rest">😴 休息</button>
+ <button data-act="play">🎈 玩耍</button>
+</div>
+<div id="outfits"><span>换装配色：</span></div>
+</div><div id="toast"></div>
+<script>
+const POSES=['idle','enjoy','eat','sweep','sleepy','laugh','dodge','wave','jump'];
+const LINES={xiaojiahuo:{idle:['今天也要开心哦！','陪我玩一会儿嘛~','嘿嘿，看着你呢'],enjoy:['好舒服呀~','再摸摸，再摸摸！'],eat:['好吃好吃！','谢谢投喂！'],sweep:['扫干净啦，赚钱咯！'],sleepy:['呼……好困……'],laugh:['哈哈哈哈停不下来！'],dodge:['哇！吓我一跳！'],wave:['你回来啦！','想我了吗？'],jump:['蹦蹦跳跳最开心！']},
+shiyiyue:{idle:['哼，看什么看。','……才不是在等你。','喵。'],enjoy:['哼……就、就一下哦。','才不是很舒服呢……'],eat:['勉强吃一口吧。','唔，还不错。'],sweep:['本喵亲自扫地，荣幸吧。'],sleepy:['别吵，本喵要睡了……'],laugh:['哈哈……咳，没笑。'],dodge:['炸毛了！别突然戳我！'],wave:['你总算来了。','哼，还知道回来。'],jump:['喵呜！']}};
+const OUTFITS=[['原色','none','#8ec9e8'],['樱粉','hue-rotate(90deg) saturate(1.2)','#f7a8c4'],['薄荷','hue-rotate(160deg)','#9fe3c0'],['葡萄','hue-rotate(230deg) saturate(1.15)','#b79fe8'],['蜜桃','hue-rotate(-35deg) saturate(1.3)','#ffb38a'],['夜蓝','hue-rotate(25deg) brightness(.85) saturate(1.3)','#6f87c9']];
+let S=JSON.parse(localStorage.getItem('pet-draft')||'null')||{char:'xiaojiahuo',mood:70,full:70,stam:80,coins:60,outfit:0};
+const $=id=>document.getElementById(id),pet=$('pet'),wrap=$('petwrap');
+POSES.forEach(p=>{['xiaojiahuo','shiyiyue'].forEach(c=>{const i=new Image();i.src=c+'/'+p+'.webp'})});
+let busy=false,lastAct=Date.now();
+function save(){localStorage.setItem('pet-draft',JSON.stringify(S))}
+function render(){$('b-mood').style.width=S.mood+'%';$('b-full').style.width=S.full+'%';$('b-stam').style.width=S.stam+'%';$('coins').textContent=S.coins;
+ $('c-xiaojiahuo').classList.toggle('on',S.char==='xiaojiahuo');$('c-shiyiyue').classList.toggle('on',S.char==='shiyiyue');
+ pet.style.filter='drop-shadow(0 4px 5px rgba(90,55,20,.18)) '+OUTFITS[S.outfit][1];
+ document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===S.outfit));save()}
+function say(pose){const arr=LINES[S.char][pose]||LINES[S.char].idle;const b=$('bubble');b.textContent=arr[Math.floor(Math.random()*arr.length)];b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2200)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
+function hearts(n=6){for(let i=0;i<n;i++){const h=document.createElement('div');h.className='heart';h.textContent=['💗','✨','🎵'][i%3];
+ h.style.left=(38+Math.random()*24)+'%';h.style.bottom='46%';h.style.animationDelay=(i*.12)+'s';$('hearts').appendChild(h);setTimeout(()=>h.remove(),1800)}}
+function pose(p,ms=1800,cls=''){pet.src=S.char+'/'+p+'.webp';pet.className=cls;say(p);
+ return new Promise(r=>setTimeout(()=>{pet.src=S.char+'/idle.webp';pet.className='';r()},ms))}
+function clamp(){['mood','full','stam'].forEach(k=>S[k]=Math.max(0,Math.min(100,S[k])))}
+async function act(a){if(busy)return;busy=true;lastAct=Date.now();
+ document.querySelectorAll('#actions button').forEach(b=>b.disabled=true);
+ if(a==='pat'){if(S.char==='shiyiyue'&&Math.random()<.45){await pose('dodge',700);await pose('enjoy',1700,'sway')}else await pose('enjoy',1800,'sway');S.mood+=8;hearts()}
+ if(a==='feed'){if(S.coins<10){toast('金币不够啦，先去扫地赚钱吧');await pose('sleepy',900)}else{S.coins-=10;S.full+=22;S.mood+=5;await pose('eat',2000,'sway');hearts(4)}}
+ if(a==='sweep'){if(S.stam<15){toast('太累啦，先休息一下');await pose('sleepy',1100)}else{S.stam-=15;S.full-=6;await pose('sweep',2600,'sway');const earn=18+Math.floor(Math.random()*13);S.coins+=earn;toast('扫地赚了 '+earn+' 金币 🪙');await pose('jump',800,'hop')}}
+ if(a==='rest'){S.stam+=35;S.mood+=3;await pose('sleepy',2400)}
+ if(a==='play'){S.mood+=10;S.stam-=8;S.full-=5;await pose('laugh',1200,'sway');await pose('jump',900,'hop');hearts(5)}
+ clamp();render();busy=false;document.querySelectorAll('#actions button').forEach(b=>b.disabled=false)}
+document.querySelectorAll('#actions button').forEach(b=>b.onclick=()=>act(b.dataset.act));
+wrap.onclick=()=>act('pat');
+['xiaojiahuo','shiyiyue'].forEach(c=>$('c-'+c).onclick=async()=>{if(busy||S.char===c)return;S.char=c;render();busy=true;await pose('wave',1400,'hop');busy=false});
+OUTFITS.forEach((o,i)=>{const d=document.createElement('div');d.className='dot';d.title=o[0];d.style.background=o[2];
+ d.onclick=async()=>{if(busy)return;S.outfit=i;render();busy=true;await pose('jump',900,'hop');toast('换上'+o[0]+'配色啦');busy=false};$('outfits').appendChild(d)});
+// autonomous pet behaviour
+setInterval(async()=>{if(busy||document.hidden)return;const idle=Date.now()-lastAct;
+ if(S.full<25){busy=true;await pose('sleepy',1500);$('bubble').textContent='肚子饿啦……';$('bubble').classList.add('show');busy=false;return}
+ if(S.stam<20){busy=true;await pose('sleepy',1800);busy=false;return}
+ const r=Math.random();
+ if(r<.4){wrap.style.left=(24+Math.random()*52)+'%';busy=true;pet.src=S.char+'/jump.webp';pet.className='hop';
+   setTimeout(()=>{pet.src=S.char+'/idle.webp';pet.className='';busy=false},1500)}
+ else if(r<.55){busy=true;await pose(Math.random()<.5?'wave':'laugh',1300);busy=false}
+ else if(idle>25000){busy=true;await pose('wave',1500,'hop');busy=false;lastAct=Date.now()}
+},6000);
+setInterval(()=>{S.full-=1;S.mood-=0.6;S.stam=Math.min(100,S.stam+0.8);clamp();render()},30000);
+pet.src=S.char+'/idle.webp';render();setTimeout(()=>say('wave'),600);
+</script></body></html>
